@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ukla_testing/app/colors/app_colors.dart';
+import 'package:ukla_testing/app/styles/app_styles.dart';
 
 import '../bloc/recipe_bloc.dart';
 import '../bloc/recipe_event.dart';
@@ -35,19 +37,21 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           final recipe = state.recipe;
 
           return Scaffold(
-            backgroundColor: const Color(0xFFF6F6F6),
+            backgroundColor: AppColors.scaffold,
             body: CustomScrollView(
               slivers: [
                 SliverAppBar(
                   expandedHeight: 100,
                   pinned: true,
                   stretch: true,
-                  backgroundColor: Colors.orange.shade500,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   flexibleSpace: FlexibleSpaceBar(
                     title: Text(
                       recipe.title,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: AppStyles.headline4.semiBold().withColor(
+                        AppColors.textPrimary.withAlpha(180),
+                      ),
                     ),
                     background: Stack(
                       fit: StackFit.expand,
@@ -57,7 +61,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                 recipe.creator!.thumbnail!,
                                 fit: BoxFit.cover,
                               )
-                            : Container(color: Colors.orange.shade400),
+                            : Container(color: AppColors.primaryDark),
                       ],
                     ),
                   ),
@@ -80,8 +84,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                   "${ingredient.name}"
                                   "${ingredient.quantity != null ? ' • ${ingredient.quantity}' : ''}",
                                 ),
-                                backgroundColor: Colors.orange.shade50,
-                                side: BorderSide(color: Colors.orange.shade200),
+                                labelStyle: AppStyles.subtitle.withColor(
+                                  AppColors.textPrimary,
+                                ),
+                                backgroundColor: AppColors.splash,
+                                side: const BorderSide(color: AppColors.border),
                               );
                             }).toList(),
                           ),
@@ -105,19 +112,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                       backgroundColor: Colors.deepOrange,
                                       child: Text(
                                         "${step.order}",
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                        ),
+                                        style: AppStyles.subtitle,
                                       ),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Text(
                                         step.instruction,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          height: 1.4,
+                                        style: AppStyles.subtitle.withColor(
+                                          AppColors.textPrimary,
                                         ),
                                       ),
                                     ),
@@ -158,7 +161,7 @@ class _SectionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha(20),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -169,7 +172,7 @@ class _SectionCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: AppStyles.headline4.semiBold().withColor(AppColors.black),
           ),
           const SizedBox(height: 12),
           child,

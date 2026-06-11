@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ukla_testing/core/services/share_intent_service.dart';
 
-import 'core/di/injection_container.dart';
-import 'core/router/go_router_setup.dart';
+import '../core/di/injection_container.dart';
+import '../core/router/go_router_setup.dart';
 
-import 'presentation/bloc/recipe_bloc.dart';
+import '../presentation/bloc/recipe_bloc.dart';
 
 class RecipeApp extends StatefulWidget {
   const RecipeApp({super.key});

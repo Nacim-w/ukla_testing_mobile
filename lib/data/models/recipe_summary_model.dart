@@ -18,8 +18,10 @@ class RecipeSummaryModel extends RecipeSummary {
         title: json['title'] as String? ?? '',
         description: json['description'] as String?,
         platform: json['platform'] as String?,
-        creatorName: json['creatorName'] as String?,
-        creatorThumbnail: json['creatorThumbnail'] as String?,
+
+        creatorName: json['creator']?['name'] as String?,
+        creatorThumbnail: json['creator']?['thumbnailUrl'] as String?,
+
         servings: json['servings'] as int?,
         createdAt: json['createdAt'] != null
             ? DateTime.tryParse(json['createdAt'] as String)

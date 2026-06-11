@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ukla_testing/app/colors/app_colors.dart';
+import 'package:ukla_testing/app/styles/app_styles.dart';
 
 import '../bloc/recipe_bloc.dart';
 import '../bloc/recipe_event.dart';
@@ -39,15 +41,25 @@ class _RecipesListScreenState extends State<RecipesListScreen> {
 
   Widget _buildList(List recipes) {
     return Scaffold(
-      appBar: AppBar(title: const Text("My Recipes")),
-      body: ListView.builder(
+      backgroundColor: AppColors.scaffold,
+      appBar: AppBar(
+        title: Center(
+          child: Text("My Recipes", style: AppStyles.headline4.bold()),
+        ),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(16),
         itemCount: recipes.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
           final recipe = recipes[i];
 
-          return ListTile(
-            title: Text(recipe.title),
-            subtitle: Text(recipe.creatorName ?? ''),
+          return _RecipeCard(
+            title: recipe.title,
+            subtitle: recipe.creatorName ?? "Unknown creator",
             onTap: () {
               context.push('/recipe/${recipe.id}');
             },
@@ -62,9 +74,9 @@ class _RecipesListScreenState extends State<RecipesListScreen> {
     return BlocConsumer<RecipeBloc, RecipeState>(
       listener: (context, state) {
         if (state is RecipeError) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message, style: AppStyles.caption)),
+          );
         }
       },
       builder: (context, state) {
@@ -84,8 +96,90 @@ class _RecipesListScreenState extends State<RecipesListScreen> {
           return _buildList(cached);
         }
 
-        return const Scaffold(body: Center(child: Text("No recipes loaded")));
+        return Scaffold(
+          backgroundColor: const Color(0xFFF6F6F6),
+          body: Center(
+            child: Text("No recipes loaded", style: AppStyles.subtitle),
+          ),
+        );
       },
+    );
+  }
+}
+
+class _RecipeCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _RecipeCard({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      elevation: 0,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(5),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.splash,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(Icons.restaurant_menu, color: AppColors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppStyles.headline4.semiBold().withColor(
+                        AppColors.textPrimary.withAlpha(180),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: AppStyles.subtitle.withColor(
+                        AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: AppColors.textHint,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
