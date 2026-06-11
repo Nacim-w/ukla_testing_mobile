@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ukla_testing/domain/entities/recipe_summary.dart';
 
 import '../../domain/usecases/import_recipe.dart';
 import '../../domain/usecases/get_recipes.dart';
@@ -17,6 +18,8 @@ class RecipeBloc extends Bloc<RecipeEvent, RecipeState> {
   final _effectController = StreamController<RecipeEffect>.broadcast();
   Stream<RecipeEffect> get effects => _effectController.stream;
 
+  List<RecipeSummary>? _cachedRecipes;
+
   RecipeBloc({
     required this.importRecipeUseCase,
     required this.getRecipesUseCase,
@@ -31,25 +34,18 @@ class RecipeBloc extends Bloc<RecipeEvent, RecipeState> {
     SharedUrlReceived event,
     Emitter<RecipeState> emit,
   ) async {
-    print("🔥 BLOC RECEIVED SharedUrlReceived: ${event.url}");
-
-    emit(const RecipeLoading(message: 'Importing your recipe...'));
+    _effectController.add(ShowImportLoading());
 
     try {
-      print("🚀 Calling importRecipeUseCase with: ${event.url}");
-
       final recipe = await importRecipeUseCase(event.url);
 
-      print("✅ Recipe imported successfully: ${recipe.id}");
-
-      _effectController.add(NavigateToRecipeDetail(recipe.id));
-
       final recipes = await getRecipesUseCase();
+      _cachedRecipes = recipes;
+
       emit(RecipesLoaded(recipes));
 
-      print("📦 Recipes reloaded after import");
+      _effectController.add(NavigateToRecipeDetail(recipe.id));
     } catch (e) {
-      print("❌ ERROR in import flow: $e");
       emit(RecipeError(e.toString()));
     }
   }
@@ -62,6 +58,8 @@ class RecipeBloc extends Bloc<RecipeEvent, RecipeState> {
 
     try {
       final recipes = await getRecipesUseCase();
+      _cachedRecipes = recipes;
+
       emit(RecipesLoaded(recipes));
     } catch (e) {
       emit(RecipeError(e.toString()));
@@ -81,6 +79,8 @@ class RecipeBloc extends Bloc<RecipeEvent, RecipeState> {
       emit(RecipeError(e.toString()));
     }
   }
+
+  List<RecipeSummary>? get cachedRecipes => _cachedRecipes;
 
   @override
   Future<void> close() {

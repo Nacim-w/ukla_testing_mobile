@@ -12,7 +12,6 @@ class RecipeInitial extends RecipeState {
   const RecipeInitial();
 }
 
-// Shown while import OR list load is happening
 class RecipeLoading extends RecipeState {
   final String message;
   const RecipeLoading({this.message = 'Importing recipe...'});
@@ -20,7 +19,6 @@ class RecipeLoading extends RecipeState {
   List<Object?> get props => [message];
 }
 
-// A single recipe was just imported — navigate to detail
 class RecipeImported extends RecipeState {
   final Recipe recipe;
   const RecipeImported(this.recipe);
@@ -28,7 +26,6 @@ class RecipeImported extends RecipeState {
   List<Object?> get props => [recipe];
 }
 
-// Recipes list loaded
 class RecipesLoaded extends RecipeState {
   final List<RecipeSummary> recipes;
   const RecipesLoaded(this.recipes);
@@ -36,7 +33,6 @@ class RecipesLoaded extends RecipeState {
   List<Object?> get props => [recipes];
 }
 
-// Single recipe detail loaded (from tapping list item)
 class RecipeDetailLoaded extends RecipeState {
   final Recipe recipe;
   const RecipeDetailLoaded(this.recipe);

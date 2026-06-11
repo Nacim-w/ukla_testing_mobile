@@ -21,12 +21,7 @@ class _RecipeAppState extends State<RecipeApp> {
   @override
   void initState() {
     super.initState();
-
-    print("🟢 RecipeApp started");
-
     bloc = getIt<RecipeBloc>();
-
-    // 🔥 THIS IS WHAT YOU ARE MISSING
     _shareIntentService.init(bloc);
   }
 

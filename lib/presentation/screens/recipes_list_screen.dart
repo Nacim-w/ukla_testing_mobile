@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../bloc/recipe_bloc.dart';
 import '../bloc/recipe_event.dart';
 import '../bloc/recipe_state.dart';
+import '../bloc/recipe_effect.dart';
+
 import 'loading_screen.dart';
 
 class RecipesListScreen extends StatefulWidget {
@@ -18,7 +20,41 @@ class _RecipesListScreenState extends State<RecipesListScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<RecipeBloc>().add(const LoadRecipesRequested());
+
+    final bloc = context.read<RecipeBloc>();
+
+    bloc.add(const LoadRecipesRequested());
+
+    bloc.effects.listen((effect) {
+      if (effect is ShowImportLoading) {
+        context.push('/import');
+      }
+
+      if (effect is NavigateToRecipeDetail) {
+        context.pop();
+        context.push('/recipe/${effect.id}');
+      }
+    });
+  }
+
+  Widget _buildList(List recipes) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("My Recipes")),
+      body: ListView.builder(
+        itemCount: recipes.length,
+        itemBuilder: (context, i) {
+          final recipe = recipes[i];
+
+          return ListTile(
+            title: Text(recipe.title),
+            subtitle: Text(recipe.creatorName ?? ''),
+            onTap: () {
+              context.push('/recipe/${recipe.id}');
+            },
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -31,37 +67,22 @@ class _RecipesListScreenState extends State<RecipesListScreen> {
           ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
-
       builder: (context, state) {
-        // ✅ ONLY show loading if we are ACTUALLY loading the list
-        if (state is RecipeLoading) {
+        final bloc = context.read<RecipeBloc>();
+
+        if (state is RecipeLoading &&
+            state.message.contains("Loading recipes")) {
           return const LoadingScreen(message: "Loading recipes...");
         }
 
-        // ✅ correct state for list
         if (state is RecipesLoaded) {
-          return Scaffold(
-            appBar: AppBar(title: const Text("My Recipes")),
-            body: ListView.builder(
-              itemCount: state.recipes.length,
-              itemBuilder: (context, i) {
-                final recipe = state.recipes[i];
-
-                return ListTile(
-                  title: Text(recipe.title),
-                  subtitle: Text(recipe.creatorName ?? ''),
-                  onTap: () {
-                    context.push('/recipe/${recipe.id}');
-                  },
-                );
-              },
-            ),
-          );
+          return _buildList(state.recipes);
         }
 
-        // ✅ IMPORTANT FIX:
-        // If we came back from detail screen or import flow,
-        // DO NOT show loading again — fallback to empty-safe UI
+        final cached = bloc.cachedRecipes;
+        if (cached != null) {
+          return _buildList(cached);
+        }
 
         return const Scaffold(body: Center(child: Text("No recipes loaded")));
       },
